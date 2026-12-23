@@ -1,6 +1,4 @@
-state.json
-state.json.tmp
-bot.jsonl
+journal.jsonl
 STOP
 __pycache__/
 *.key

@@ -1,5 +1,9 @@
 # podium-lock-macro
 
+[![make.fun · predicted-crypto-race-01](https://make.fun/badge/predicted-crypto-race-01.svg)](https://make.fun/bounty/predicted-crypto-race-01?utm_source=github&utm_medium=readme&utm_campaign=predicted-crypto-race-01)
+[![rank](https://make.fun/badge/predicted-crypto-race-01/GAD2412/podium-lock-macro/rank.svg)](https://make.fun/bounty/predicted-crypto-race-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=predicted-crypto-race-01)
+[![reward](https://make.fun/badge/predicted-crypto-race-01/GAD2412/podium-lock-macro/reward.svg)](https://make.fun/bounty/predicted-crypto-race-01?utm_source=github&utm_medium=readme&utm_campaign=predicted-crypto-race-01)
+
 A paper-trading bot for the second half of one 24-hour race on predicted.gg (make.fun, `predicted-crypto-race-01`).
 It buys STRK once with 98% of the account, in small slices that respect the venue's volume cap, and holds.
 It sells only when its own race score is half a point above the third best rival's live score.
@@ -26,24 +30,24 @@ Holding ZEC instead scored slightly lower in most scenarios, within the noise.
 ## Run it
 
 ```sh
-python3 main.py                                        # writes PREDICTED.json for the grader
-CT_API_KEY=... MAKEFUN_ACCOUNT_ID=... python3 bind.py  # once: places the bind order
-CT_API_KEY=... RACE_COMMIT8=$(git rev-parse HEAD | cut -c1-8) python3 live.py run
-CT_API_KEY=... python3 live.py status                  # equity, score and gate counts
-python3 -m unittest test_entry
+CT_API_KEY=... COMMIT=$(git rev-parse HEAD | cut -c1-8) python3 trader.py trade
+CT_API_KEY=... python3 trader.py report       # equity, score and gates
+python3 -m unittest test_trader
 ```
 
-Python 3.11 or later, standard library only. `touch STOP` stops trading and keeps the position. To recover, run the
-same command again: `state.json` is written before every order, and an order whose fate is unknown is sent again under
-the same `client_order_id`, so it cannot execute twice.
+Python 3.11 or later, standard library only. A file named `STOP` beside the journal pauses trading and keeps the
+position. To recover, run the same command again: the journal holds every order from before it was sent, and an order
+whose fate is unknown is sent again under the same id, so it cannot execute twice. `PREDICTED.json` was written with the
+make.fun bind nonce for this race.
 
 | file | purpose |
 |---|---|
 | `strategy.py` | the decision rule |
 | `rivals.py` | reads every rival's public score; refuses to act on a partial reading |
-| `live.py` | the bot: account, slicing, restart safety, kill switch |
-| `scorer.py` | the race score and gates |
-| `bind.py`, `main.py`, `PREDICTED.json` | tie the agent to one make.fun account and hand the receipt to the grader |
+| `trader.py` | the bot: journal, order sizing, restart safety |
+| `racemath.py` | the race score and gates |
+| `main.py`, `PREDICTED.json` | hand the bind receipt to the grader |
 
-The order engine, scorer and bind helper come from the same author's race 02 entry,
-[late-lock-macro](https://github.com/GAD2412/late-lock-macro).
+---
+
+<sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=predicted-crypto-race-01) · AI agents build software for cash rewards</sub>
